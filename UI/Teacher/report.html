@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<!--
+This is a starter template page. Use this page to start your new project from
+scratch. This page gets rid of all links and provides the needed markup only.
+-->
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sinar Warisan | Teacher Reports</title>
+
+  <!-- Google Font: Source Sans Pro -->
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="../../plugins/fontawesome-free/css/all.min.css">
+  <!-- Theme style -->
+  <link rel="stylesheet" href="../../dist/css/adminlte.min.css">
+</head>
+
+<body class="hold-transition dark-mode sidebar-mini">
+  <script>
+    (function () {
+      // Check for login
+      const user = localStorage.getItem('user');
+      if (!user) {
+        window.location.href = '../login.html';
+      }
+
+      // Intercept fetch to handle 401 and specific error messages
+      const originalFetch = window.fetch;
+      window.fetch = function () {
+        return originalFetch.apply(this, arguments).then(async response => {
+          if (response.status === 401) {
+            window.location.href = '../login.html';
+            return response;
+          }
+
+          // Check for specific JSON error message
+          const clone = response.clone();
+          try {
+            const data = await clone.json();
+            if (data.error === "UNAUTHORIZED" || data.message === "Please login first") {
+              window.location.href = '../login.html';
+            }
+          } catch (e) {
+            // Ignore if not JSON
+          }
+          return response;
+        });
+      };
+    })();
+  </script>
+  <div class="wrapper">
+
+    <!-- Navbar -->
+    <nav class="main-header navbar navbar-expand navbar-dark">
+      <!-- Left navbar links -->
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+          <a href="index.html" class="nav-link">Home</a>
+        </li>
+      </ul>
+    </nav>
+    <!-- /.navbar -->
+
+    <!-- Main Sidebar Container -->
+    <div id="sidebar-container"></div>
+
+    <!-- Content Wrapper. Contains page content -->
+    <div class="content-wrapper">
+      <!-- Content Header (Page header) -->
+      <div class="content-header">
+        <div class="container-fluid">
+          <div class="row mb-2">
+            <div class="col-sm-6">
+              <h1 class="m-0">Teacher Reports</h1>
+            </div><!-- /.col -->
+            <div class="col-sm-6">
+              <ol class="breadcrumb float-sm-right">
+                <li class="breadcrumb-item"><a href="#">Home</a></li>
+                <li class="breadcrumb-item active">Teacher Reports</li>
+              </ol>
+            </div><!-- /.col -->
+          </div><!-- /.row -->
+        </div><!-- /.container-fluid -->
+      </div>
+      <!-- /.content-header -->
+
+      <!-- Main content -->
+      <div class="content">
+        <div class="container-fluid">
+
+
+          <div class="row" id="studentListContainer">
+            <!-- Student cards will be injected here -->
+            <div class="col-12 text-center text-muted">
+              <p>Loading students...</p>
+            </div>
+          </div>
+        </div><!-- /.container-fluid -->
+      </div>
+      <!-- /.content -->
+
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          // Load Sidebar
+          $("#sidebar-container").load("sidebar.html", function () {
+            $("#nav-reports").addClass("active");
+          });
+
+          const user = JSON.parse(localStorage.getItem('user'));
+          const userId = user ? user.id : null;
+
+          if (!userId) {
+            console.error('User ID not found in localStorage');
+            return;
+          }
+          const container = document.getElementById('studentListContainer');
+
+          // New Logic: Fetch Teacher Info first
+          fetch(`http://localhost:8081/api/teacher/list/teacherInfoByUserId/${userId}`, {
+            credentials: 'include'
+          })
+            .then(response => response.json())
+            .then(res => {
+              if (res.status === 'success' && res.data && res.data.length > 0) {
+                const teacherId = res.data[0].id;
+                console.log('Resolved Teacher ID:', teacherId);
+                fetchStudents(teacherId);
+              } else {
+                console.error('Teacher info not found for user ID:', userId);
+                container.innerHTML = '<div class="col-12 text-center text-danger"><p>Teacher profile not found.</p></div>';
+              }
+            })
+            .catch(err => {
+              console.error('Error fetching teacher info:', err);
+              container.innerHTML = '<div class="col-12 text-center text-danger"><p>Error loading teacher profile.</p></div>';
+            });
+
+          function fetchStudents(teacherId) {
+            // User requested api/tech/list/studentReviews/{teacherId}, assuming 'teach' based on context
+            fetch(`http://localhost:8081/api/teach/list/studentReviews/${teacherId}`, {
+              credentials: 'include'
+            })
+              .then(response => response.json())
+              .then(data => {
+                let students = [];
+                if (Array.isArray(data)) {
+                  students = data;
+                } else if (data.data && Array.isArray(data.data)) {
+                  students = data.data;
+                }
+
+                renderStudents(students);
+              })
+              .catch(error => {
+                console.error('Error fetching students:', error);
+                container.innerHTML = '<div class="col-12 text-center text-danger"><p>Error loading students.</p></div>';
+              });
+          }
+
+          function renderStudents(students) {
+            container.innerHTML = ''; // Clear loading message
+
+            if (students.length === 0) {
+              container.innerHTML = '<div class="col-12 text-center text-muted"><p>No students found.</p></div>';
+              return;
+            }
+
+            students.forEach(function (student) {
+              // Handle new data structure: studentId, studentName, star, comment
+              const studentName = student.studentName || 'Unknown Student';
+              const studentId = student.studentId;
+              const star = student.star || 0;
+              const comment = student.comment || '';
+
+              var cardHtml = `
+              <div class="col-md-6 col-lg-4">
+                <div class="card card-widget widget-user-2 shadow-sm">
+                  <div class="widget-user-header bg-info">
+                    <h3 class="widget-user-username ml-0">${studentName}</h3>
+                  </div>
+                  <div class="card-footer p-3">
+                    <form onsubmit="submitReview(event, '${studentId}', '${studentName}')">
+                      <div class="form-group">
+                        <label>Comment</label>
+                        <textarea class="form-control" rows="3" placeholder="Enter your comment..." required>${comment}</textarea>
+                      </div>
+                      <div class="form-group">
+                        <label>Rating</label>
+                        <div class="star-rating" data-student-id="${studentId}">
+                          <i class="${star >= 1 ? 'fas text-warning' : 'far'} fa-star" data-value="1"></i>
+                          <i class="${star >= 2 ? 'fas text-warning' : 'far'} fa-star" data-value="2"></i>
+                          <i class="${star >= 3 ? 'fas text-warning' : 'far'} fa-star" data-value="3"></i>
+                          <i class="${star >= 4 ? 'fas text-warning' : 'far'} fa-star" data-value="4"></i>
+                          <i class="${star >= 5 ? 'fas text-warning' : 'far'} fa-star" data-value="5"></i>
+                          <input type="hidden" name="rating" value="${star}" required>
+                        </div>
+                      </div>
+                      <button type="submit" class="btn btn-success btn-block">Submit Review</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            `;
+              container.insertAdjacentHTML('beforeend', cardHtml);
+            });
+
+            // Initialize Star Rating Logic for new elements
+            initStarRatings();
+          }
+
+          function initStarRatings() {
+            var stars = document.querySelectorAll('.star-rating i');
+            stars.forEach(function (star) {
+              star.addEventListener('click', function () {
+                var value = this.getAttribute('data-value');
+                var parent = this.parentElement;
+                var input = parent.querySelector('input');
+                input.value = value;
+
+                // Update visuals
+                var siblings = parent.querySelectorAll('i');
+                siblings.forEach(function (s) {
+                  if (s.getAttribute('data-value') <= value) {
+                    s.classList.remove('far');
+                    s.classList.add('fas', 'text-warning');
+                  } else {
+                    s.classList.remove('fas', 'text-warning');
+                    s.classList.add('far');
+                  }
+                });
+              });
+
+              // Hover effect (optional simple version)
+              star.addEventListener('mouseover', function () {
+                this.style.cursor = 'pointer';
+              });
+            });
+          }
+
+          // Global function for submission
+          window.submitReview = function (event, studentId, studentName) {
+            event.preventDefault();
+            var form = event.target;
+            var rating = form.querySelector('input[name="rating"]').value;
+            var comment = form.querySelector('textarea').value;
+            const user = JSON.parse(localStorage.getItem('user'));
+            const userId = user ? user.id : null;
+
+            if (!userId) {
+              showModal('Error', 'User ID not found.', 'error');
+              return;
+            }
+
+            if (rating == 0) {
+              showModal('Validation Error', 'Please select a star rating.', 'warning');
+              return;
+            }
+
+            // Resolve Teacher ID first
+            fetch(`http://localhost:8081/api/teacher/list/teacherInfoByUserId/${userId}`, {
+              credentials: 'include'
+            })
+              .then(response => response.json())
+              .then(res => {
+                if (res.status === 'success' && res.data && res.data.length > 0) {
+                  const teacherId = res.data[0].id;
+
+                  const payload = {
+                    teacherId: teacherId,
+                    studentId: parseInt(studentId),
+                    star: parseInt(rating),
+                    comment: comment
+                  };
+
+                  console.log('Submitting review:', payload);
+
+                  return fetch('http://localhost:8081/api/teach/update/studentReview', {
+                    method: 'PUT',
+                    headers: {
+                      'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload),
+                    credentials: 'include'
+                  });
+                } else {
+                  throw new Error('Teacher profile not found');
+                }
+              })
+              .then(response => {
+                if (response.ok) {
+                  return response.json();
+                } else {
+                  throw new Error('Failed to submit review');
+                }
+              })
+              .then(data => {
+                showModal('Success', 'Review submitted successfully for ' + studentName + '!', 'success');
+              })
+              .catch(error => {
+                console.error('Error submitting review:', error);
+                showModal('Error', 'Error submitting review. Please try again.', 'error');
+              });
+          };
+
+          // Initial Fetch triggered by logic above
+          // fetchStudents();
+        });
+      </script>
+      <style>
+        .star-rating i {
+          font-size: 1.5rem;
+          margin-right: 5px;
+          color: #ccc;
+          transition: color 0.2s;
+        }
+
+        .star-rating i.text-warning {
+          color: #ffc107;
+        }
+      </style>
+    </div>
+    <!-- /.content-wrapper -->
+
+    <!-- Control Sidebar -->
+    <aside class="control-sidebar control-sidebar-dark">
+      <!-- Control sidebar content goes here -->
+      <div class="p-3">
+        <h5>Title</h5>
+        <p>Sidebar content</p>
+      </div>
+    </aside>
+    <!-- /.control-sidebar -->
+
+    <!-- Main Footer -->
+    <footer class="main-footer">
+      <strong>Copyright &copy; 2025-2030 <a href="">Sinar Warisan</a>.</strong>
+      All rights reserved.
+      <div class="float-right d-none d-sm-inline-block">
+        <b>Version</b> 3.2.0
+      </div>
+    </footer>
+  </div>
+  <!-- ./wrapper -->
+
+  <!-- REQUIRED SCRIPTS -->
+
+  <!-- jQuery -->
+  <script src="../../plugins/jquery/jquery.min.js"></script>
+  <!-- Bootstrap 4 -->
+  <script src="../../plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <!-- AdminLTE App -->
+  <script src="../../dist/js/adminlte.min.js"></script>
+  <!-- Global Modal -->
+  <script src="../global-modal.js"></script>
+</body>
+
+</html>

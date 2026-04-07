@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sinar Warisan | Dashboard</title>
+
+  <!-- Google Font: Source Sans Pro -->
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="../../plugins/fontawesome-free/css/all.min.css">
+  <!-- Ionicons -->
+  <link rel="stylesheet" href="https://code.ionicframework.com/ionicons/2.0.1/css/ionicons.min.css">
+  <!-- Tempusdominus Bootstrap 4 -->
+  <link rel="stylesheet" href="../../plugins/tempusdominus-bootstrap-4/css/tempusdominus-bootstrap-4.min.css">
+  <!-- Theme style -->
+  <link rel="stylesheet" href="../../dist/css/adminlte.min.css">
+  <!-- overlayScrollbars -->
+  <link rel="stylesheet" href="../../plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
+  <!-- Daterange picker -->
+  <link rel="stylesheet" href="../../plugins/daterangepicker/daterangepicker.css">
+
+
+
+
+  <style>
+    /* Custom Schedule Styling */
+    .schedule-table-container {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      overflow-x: auto;
+      padding: 15px;
+    }
+
+    .table-schedule {
+      margin-bottom: 0;
+      table-layout: fixed;
+      width: 100%;
+      min-width: 800px;
+    }
+
+    .table-schedule thead th {
+      background-color: #343a40;
+      color: #fff;
+      text-align: center;
+      border: none;
+      padding: 10px;
+      font-weight: 600;
+    }
+
+    .table-schedule tbody td {
+      vertical-align: top;
+      padding: 10px;
+      background-color: #f8f9fa;
+      height: 300px;
+      transition: background-color 0.2s;
+      cursor: pointer;
+      /* Indicate clickable */
+    }
+
+    .table-schedule tbody td:hover {
+      background-color: #e9ecef;
+      /* Hover effect */
+    }
+
+    .schedule-item {
+      background: #fff;
+      border-left: 3px solid #007bff;
+      padding: 8px;
+      margin-bottom: 8px;
+      border-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      font-size: 0.85rem;
+      position: relative;
+    }
+
+    .item-subject {
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 2px;
+      font-size: 0.9rem;
+    }
+
+    .item-time {
+      font-size: 0.75rem;
+      color: #6c757d;
+      margin-bottom: 2px;
+    }
+
+    .item-teacher {
+      font-size: 0.8rem;
+      color: #495057;
+      font-style: italic;
+    }
+  </style>
+</head>
+
+<body class="hold-transition dark-mode sidebar-mini layout-fixed">
+  <div class="wrapper">
+
+    <!-- Preloader -->
+    <div class="preloader flex-column justify-content-center align-items-center">
+      <img class="animation__shake" src="../../dist/img/AdminLTELogo.png" alt="AdminLTELogo" height="60" width="60">
+    </div>
+
+    <!-- Navbar -->
+    <div id="navbar-container"></div>
+    <!-- /.navbar -->
+
+    <!-- Main Sidebar Container -->
+    <!-- Main Sidebar Container -->
+    <div id="sidebar-container"></div>
+
+    <!-- Content Wrapper. Contains page content -->
+    <div class="content-wrapper">
+      <!-- Content Header (Page header) -->
+      <div class="content-header">
+        <div class="container-fluid">
+          <div class="row mb-2">
+            <div class="col-sm-6">
+              <h1 class="m-0">Dashboard</h1>
+            </div><!-- /.col -->
+            <div class="col-sm-6">
+              <ol class="breadcrumb float-sm-right">
+                <li class="breadcrumb-item"><a href="#">Home</a></li>
+                <li class="breadcrumb-item active">Dashboard v1</li>
+              </ol>
+            </div><!-- /.col -->
+          </div><!-- /.row -->
+        </div><!-- /.container-fluid -->
+      </div>
+      <!-- /.content-header -->
+
+      <!-- Main content -->
+      <section class="content">
+        <div class="container-fluid">
+          <!-- Small boxes (Stat box) -->
+          <!-- Row removed as requested -->
+          <!-- /.row -->
+          <!-- Class Selection Dropdown Removed -->
+
+          <!-- Main row -->
+          <div class="row mt-2">
+            <div class="col-12">
+              <div id="schedule-view" class="schedule-table-container">
+                <!-- Schedule will be rendered here -->
+              </div>
+            </div>
+          </div>
+          <!-- /.row (main row) -->
+        </div><!-- /.container-fluid -->
+      </section>
+      <!-- /.content -->
+    </div>
+    <!-- /.content-wrapper -->
+    <footer class="main-footer">
+      <strong>Copyright &copy; 2025-2030 <a href="">Sinar Warisan</a>.</strong>
+      All rights reserved.
+      <div class="float-right d-none d-sm-inline-block">
+        <b>Version</b> 3.2.0
+      </div>
+    </footer>
+
+    <!-- Control Sidebar -->
+    <aside class="control-sidebar control-sidebar-dark">
+      <!-- Control sidebar content goes here -->
+    </aside>
+    <!-- /.control-sidebar -->
+
+    <!-- Event Modal -->
+    <div class="modal fade" id="event-modal" tabindex="-1" role="dialog" aria-labelledby="eventModalLabel"
+      aria-hidden="true">
+      <div class="modal-dialog" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="eventModalLabel">Add New Class</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <form id="event-form">
+              <div class="form-group">
+                <label for="event-subject">Subject</label>
+                <select class="form-control" id="event-subject">
+                  <option value="">Select Subject</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="event-teacher">Teacher</label>
+                <select class="form-control" id="event-teacher">
+                  <option value="">Select Teacher</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="event-start-time">Start Time</label>
+                <input type="time" class="form-control" id="event-start-time" required>
+              </div>
+              <div class="form-group">
+                <label for="event-end-time">End Time</label>
+                <input type="time" class="form-control" id="event-end-time" required>
+                <small class="form-text text-muted">Duration must be between 1 and 2 hours.</small>
+              </div>
+              <input type="hidden" id="event-day">
+              <input type="hidden" id="event-index">
+              <input type="hidden" id="event-id">
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-danger mr-auto" id="delete-event-btn"
+              style="display: none;">Delete</button>
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-primary" id="save-event-btn">Save changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- ./wrapper -->
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // Load Sidebar
+      $("#sidebar-container").load("sidebar.html", function () {
+        $("#nav-schedule").addClass("active");
+      });
+      // Load Navbar
+      $("#navbar-container").load("navbar.html");
+
+      const scheduleView = document.getElementById('schedule-view');
+      // const classSelector = document.getElementById('class-selector'); // Removed
+      const eventModal = $('#event-modal');
+      const eventSubjectSelect = document.getElementById('event-subject');
+      const eventTeacherSelect = document.getElementById('event-teacher');
+      const saveBtn = document.getElementById('save-event-btn');
+
+      // Data Structure: Class -> Day -> Events
+      // Initial dummy data
+      // Data Structure: Day -> Events (Single Schedule)
+      // Initial dummy data
+      // Data Structure: Day -> Events (Single Schedule)
+      // Initial empty data, will be populated by API
+      let weeklySchedule = {
+        Monday: [], Tuesday: [], Wednesday: [], Thursday: [], Friday: []
+      };
+
+      const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+      function fetchSubjects() {
+        fetch('http://localhost:8081/api/subject/list', { credentials: 'include' })
+          .then(response => response.json())
+          .then(data => {
+            let subjects = [];
+            if (Array.isArray(data)) {
+              subjects = data;
+            } else if (data.data && Array.isArray(data.data)) {
+              subjects = data.data;
+            }
+
+            let options = '<option value="">Select Subject</option>';
+            subjects.forEach(subject => {
+              // Handle both string and object {id, name}
+              const subName = (typeof subject === 'object' && subject.name) ? subject.name : subject;
+              const subId = (typeof subject === 'object' && subject.id) ? subject.id : subject;
+              // Store name in data attribute for teacher fetch
+              options += `<option value="${subId}" data-name="${subName}">${subName}</option>`;
+            });
+            eventSubjectSelect.innerHTML = options;
+          })
+          .catch(error => console.error('Error fetching subjects:', error));
+      }
+
+      function fetchTeachersForSchedule(subjectName, selectedTeacherId = null) {
+        // Clear immediately to avoid stale data and show loading
+        eventTeacherSelect.innerHTML = '<option value="">Loading...</option>';
+
+        if (!subjectName) {
+          eventTeacherSelect.innerHTML = '<option value="">Select Teacher</option>';
+          return;
+        }
+
+        const url = `http://localhost:8081/api/subject/list/teacher/${subjectName}`;
+        fetch(url, { credentials: 'include' })
+          .then(response => response.json())
+          .then(data => {
+            let teachers = [];
+            if (Array.isArray(data)) {
+              teachers = data;
+            } else if (data.data && Array.isArray(data.data)) {
+              teachers = data.data;
+            }
+
+            let options = '<option value="">Select Teacher</option>';
+            teachers.forEach(teacher => {
+              const teacherName = (typeof teacher === 'object' && teacher.name) ? teacher.name : teacher;
+              const teacherId = (typeof teacher === 'object' && teacher.id) ? teacher.id : teacher;
+              const selected = (selectedTeacherId && String(teacherId) === String(selectedTeacherId)) ? 'selected' : '';
+              options += `<option value="${teacherId}" data-name="${teacherName}" ${selected}>${teacherName}</option>`;
+            });
+            eventTeacherSelect.innerHTML = options;
+          })
+          .catch(error => {
+            console.error('Error fetching teachers:', error);
+            eventTeacherSelect.innerHTML = '<option value="">Select Teacher</option>';
+          });
+      }
+
+      function fetchSchedule() {
+        fetch('http://localhost:8081/api/schedule/all', { credentials: 'include' })
+          .then(response => response.json())
+          .then(data => {
+            // Reset schedule
+            weeklySchedule = {
+              Monday: [], Tuesday: [], Wednesday: [], Thursday: [], Friday: []
+            };
+
+            let scheduleData = [];
+            if (Array.isArray(data)) {
+              scheduleData = data;
+            } else if (data.data && Array.isArray(data.data)) {
+              scheduleData = data.data;
+            }
+
+            const colorMap = {
+              'Mathematics': '#f56954',
+              'Physics': '#f39c12',
+              'Chemistry': '#f39c12',
+              'Biology': '#00a65a',
+              'History': '#00c0ef',
+              'English': '#3c8dbc',
+              'Geography': '#3c8dbc',
+              'Art': '#605ca8',
+              'Music': '#d81b60'
+            };
+
+            scheduleData.forEach(item => {
+              // Filter out entries with null day, start time, or end time
+              if (item.day && item.startTime && item.endTime) {
+                // Ensure day exists in weeklySchedule (handle case sensitivity if needed)
+                // Assuming API returns proper capitalized day names like "Monday"
+                if (!weeklySchedule[item.day]) {
+                  weeklySchedule[item.day] = [];
+                }
+
+                weeklySchedule[item.day].push({
+                  id: item.id || item.scheduleId, // Capture ID if available
+                  subject: item.subjectName,
+                  subjectId: item.subjectId,
+                  start: item.startTime,
+                  end: item.endTime,
+                  teacher: item.teacherName,
+                  teacherId: item.teacherId,
+                  color: colorMap[item.subjectName] || '#3c8dbc'
+                });
+              }
+            });
+
+            // Sort events by start time for each day
+            for (const day in weeklySchedule) {
+              weeklySchedule[day].sort((a, b) => a.start.localeCompare(b.start));
+            }
+
+            renderSchedule();
+          })
+          .catch(error => console.error('Error fetching schedule:', error));
+      }
+
+      function renderSchedule() {
+        const schedule = weeklySchedule;
+
+        let html = `
+          <table class="table table-bordered table-sm table-schedule">
+            <thead>
+              <tr>
+        `;
+
+        daysOfWeek.forEach(day => {
+          html += `<th>${day}</th>`;
+        });
+
+        html += `
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+        `;
+
+        daysOfWeek.forEach(day => {
+          const events = schedule[day] || [];
+          // Add onclick to open modal for this day
+          html += `<td onclick="openAddModal('${day}')">`;
+
+          if (events.length === 0) {
+            html += `<div class="text-muted text-center small mt-2 pointer-events-none">- Click to add -</div>`;
+          } else {
+            events.forEach((event, index) => {
+              html += `
+                <div class="schedule-item" style="border-left-color: ${event.color}" onclick="openEditModal('${day}', ${index}); event.stopPropagation()">
+                  <div class="item-subject">${event.subject}</div>
+                  <div class="item-time">
+                    <i class="far fa-clock"></i> ${event.start} - ${event.end}
+                  </div>
+                  <div class="item-teacher">
+                    ${event.teacher}
+                  </div>
+                </div>
+              `;
+            });
+          }
+
+          html += `</td>`;
+        });
+
+        html += `
+              </tr>
+            </tbody>
+          </table>
+        `;
+
+        scheduleView.innerHTML = html;
+      }
+
+      // Expose function to global scope so HTML onclick works
+      window.openAddModal = function (day) {
+        document.getElementById('event-day').value = day;
+        document.getElementById('event-index').value = ''; // Clear index for new event
+        document.getElementById('event-id').value = ''; // Clear ID
+        document.getElementById('eventModalLabel').innerText = `Add Class - ${day}`;
+
+        // Reset form
+        document.getElementById('event-form').reset();
+
+        // Hide delete button for new events
+        document.getElementById('delete-event-btn').style.display = 'none';
+
+        eventModal.modal('show');
+      };
+
+      window.openEditModal = function (day, index) {
+        const localEvent = weeklySchedule[day][index];
+        console.log('Clicked Event Data:', localEvent); // Debug log
+        const scheduleId = localEvent.id; // Use scheduleId
+
+        if (!scheduleId) {
+          console.error("No schedule ID found for event");
+          return;
+        }
+
+        // Fetch details from API
+        fetch(`http://localhost:8081/api/schedule/get/${scheduleId}`, { credentials: 'include' })
+          .then(response => response.json())
+          .then(data => {
+            const event = data.data || data; // Handle potential response structure
+
+            document.getElementById('event-day').value = day;
+            document.getElementById('event-index').value = index; // Keep index for reference
+            document.getElementById('event-id').value = event.id || event.scheduleId || localEvent.id || ''; // Set ID from API or local
+            document.getElementById('eventModalLabel').innerText = `Edit Class - ${day}`;
+
+            // Pre-fill form with fetched data
+            document.getElementById('event-subject').value = event.subjectId || '';
+
+            // Trigger change to fetch teachers, then select teacher
+            const subjectOption = eventSubjectSelect.options[eventSubjectSelect.selectedIndex];
+            const subjectName = subjectOption ? subjectOption.getAttribute('data-name') : '';
+
+            // Always fetch (or clear) teachers
+            // Use fetched teacherId, fallback to local if missing in response
+            fetchTeachersForSchedule(subjectName, event.teacherId || teacherId);
+
+            document.getElementById('event-start-time').value = event.startTime || event.start || '';
+            document.getElementById('event-end-time').value = event.endTime || event.end || '';
+
+            // Show delete button for existing events
+            document.getElementById('delete-event-btn').style.display = 'block';
+
+            eventModal.modal('show');
+          })
+          .catch(error => {
+            console.error('Error fetching schedule details:', error);
+            showModal('Error', 'Failed to load schedule details.', 'error');
+          });
+      };
+
+      // Save Handler
+      saveBtn.addEventListener('click', function () {
+        const day = document.getElementById('event-day').value;
+        const index = document.getElementById('event-index').value; // Get index
+        const subject = document.getElementById('event-subject').value;
+        const teacher = document.getElementById('event-teacher').value;
+        const startTime = document.getElementById('event-start-time').value;
+        const endTime = document.getElementById('event-end-time').value;
+        console.log(subject, teacher, startTime, endTime);
+
+        if (subject && teacher && startTime && endTime) {
+          // Basic validation
+          if (startTime >= endTime) {
+            showModal('Validation Error', "End time must be after start time", 'warning');
+            return;
+          }
+
+          // Check for conflicts
+          const existingEvents = weeklySchedule[day] || [];
+          const hasConflict = existingEvents.some(event => {
+            // Skip if it's the same event we are editing
+            // Note: event.id might be number or string, eventId from input is string.
+            // eventId comes from document.getElementById('event-id').value
+            const currentEventId = document.getElementById('event-id').value;
+            if (currentEventId && String(event.id) === String(currentEventId)) {
+              return false;
+            }
+
+            // Check overlap: (StartA < EndB) and (EndA > StartB)
+            // Using string comparison for HH:mm format works correctly
+            return (startTime < event.end && endTime > event.start);
+          });
+
+          if (hasConflict) {
+            showModal('Schedule Conflict', 'The selected day and time are already booked by another subject.', 'warning');
+            return;
+          }
+
+          const colorMap = {
+            'Mathematics': '#f56954',
+            'Physics': '#f39c12',
+            'Chemistry': '#f39c12',
+            'Biology': '#00a65a',
+            'History': '#00c0ef',
+            'English': '#3c8dbc',
+            'Geography': '#3c8dbc',
+            'Art': '#605ca8',
+            'Music': '#d81b60'
+          };
+
+          // Get teacher name for display
+          const selectedTeacherOption = eventTeacherSelect.options[eventTeacherSelect.selectedIndex];
+          const teacherName = selectedTeacherOption ? selectedTeacherOption.getAttribute('data-name') : teacher;
+
+          const newEvent = {
+            subjectId: subject,
+            start: startTime,
+            end: endTime,
+            teacher: teacherName, // Use name for display
+            teacherId: teacher, // Store ID if needed
+            color: colorMap[subject] || '#3c8dbc'
+          };
+
+
+          // API Call to save/update subject schedule
+          const payload = {
+            subjectId: subject, // subject ID from dropdown
+            teacherId: teacher, // teacher ID from dropdown
+            timeStart: startTime,
+            timeEnd: endTime,
+            day: day
+          };
+
+          const eventId = document.getElementById('event-id').value;
+          let url = 'http://localhost:8081/api/schedule/add';
+          let method = 'POST';
+
+          if (eventId) {
+            url = `http://localhost:8081/api/schedule/update/${eventId}`;
+            method = 'PUT';
+            // payload.id = eventId; // ID is in URL now, usually not needed in body for RESTful PUT, but keeping if backend needs it
+          }
+
+          console.log(payload);
+          fetch(url, {
+            method: method,
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(payload),
+            credentials: 'include'
+          })
+            .then(response => {
+              if (response.ok) {
+                console.log('Event saved successfully:', newEvent);
+                // Refresh schedule from API
+                fetchSchedule();
+                eventModal.modal('hide');
+                showModal('Success', 'Schedule updated successfully!', 'success');
+              } else {
+                console.log(payload)
+                showModal('Error', 'Failed to update schedule. Please try again.', 'error');
+              }
+            })
+            .catch(error => {
+              console.error('Error updating schedule:', error);
+              showModal('Error', 'An error occurred while updating the schedule.', 'error');
+            });
+
+        } else {
+          showModal('Validation Error', 'Please fill in all fields (Subject, Teacher, Start Time, End Time).', 'warning');
+        }
+      });
+
+      // Delete Handler
+      document.getElementById('delete-event-btn').addEventListener('click', function () {
+        const eventId = document.getElementById('event-id').value;
+        if (eventId && confirm('Are you sure you want to delete this class?')) {
+          fetch(`http://localhost:8081/api/schedule/delete/${eventId}`, {
+            method: 'DELETE',
+            credentials: 'include'
+          })
+            .then(response => {
+              if (response.ok) {
+                console.log('Event deleted successfully:', eventId);
+                fetchSchedule();
+                eventModal.modal('hide');
+                showModal('Success', 'Schedule deleted successfully!', 'success');
+              } else {
+                showModal('Error', 'Failed to delete schedule. Please try again.', 'error');
+              }
+            })
+            .catch(error => {
+              console.error('Error deleting schedule:', error);
+              showModal('Error', 'An error occurred while deleting the schedule.', 'error');
+            });
+        }
+      });
+
+      // Initial Render
+      fetchSchedule(); // Fetch schedule from API
+      fetchSubjects(); // Fetch subjects for the modal
+
+      // Event listener for subject change
+      eventSubjectSelect.addEventListener('change', function () {
+        const selectedOption = this.options[this.selectedIndex];
+        const subjectName = selectedOption.getAttribute('data-name');
+        fetchTeachersForSchedule(subjectName);
+      });
+    });
+  </script>
+
+  <!-- jQuery -->
+  <script src="../../plugins/jquery/jquery.min.js"></script>
+  <!-- jQuery UI 1.11.4 -->
+  <script src="../../plugins/jquery-ui/jquery-ui.min.js"></script>
+  <!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
+  <script>
+    $.widget.bridge('uibutton', $.ui.button)
+  </script>
+  <!-- Bootstrap 4 -->
+  <script src="../../plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="../../plugins/moment/moment.min.js"></script>
+  <script src="../../plugins/daterangepicker/daterangepicker.js"></script>
+  <!-- Tempusdominus Bootstrap 4 -->
+  <script src="../../plugins/tempusdominus-bootstrap-4/js/tempusdominus-bootstrap-4.min.js"></script>
+  <!-- overlayScrollbars -->
+  <script src="../../plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
+  <!-- AdminLTE App -->
+  <script src="../../dist/js/adminlte.js"></script>
+  <!-- Global Modal -->
+  <script src="../global-modal.js"></script>
+
+</body>
+
+</html>
